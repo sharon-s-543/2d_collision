@@ -8,13 +8,13 @@ fn main() {
 
     // positions and velocities of two particles
 
-    let particle1 = Particle::new(Vector::new(-4.0, 0.0), Vector::new(4.0, 1.0), 5.0, 1.0,);
-    let particle2 = Particle::new(Vector::new(4.0, 2.0), Vector::new(-2.0, -1.0), 1.0, 1.0,);
-    let particle3 = Particle::new(Vector::new( 18.0,  12.0), Vector::new(-3.0,  3.0), 1.5, 1.0);
-    let particle4 = Particle::new(Vector::new(-10.0,  16.0), Vector::new( 6.0,  1.0), 2.0, 2.0);
-    let particle5 = Particle::new(Vector::new( -3.0,  30.0), Vector::new( 1.0, -5.0), 1.5, 1.5);
-    let particle6 = Particle::new(Vector::new(-21.0,  -5.0), Vector::new( 5.0, -3.0), 2.0, 2.0);
-    let particle7 = Particle::new(Vector::new(-11.0,  -8.0), Vector::new(-3.0,  2.0), 2.0, 2.0);
+    let particle1 = Particle::new(Vector::new(-4.0,  0.0), Vector::new( 4.0,  1.0), 5.0, 1.0,);
+    let particle2 = Particle::new(Vector::new( 4.0,  2.0), Vector::new(-2.0, -1.0), 1.0, 1.0,);
+    let particle3 = Particle::new(Vector::new( 18.0, 12.0), Vector::new(-3.0,  3.0), 1.5, 1.0);
+    let particle4 = Particle::new(Vector::new(-10.0, 16.0), Vector::new( 6.0,  1.0), 2.0, 2.0);
+    let particle5 = Particle::new(Vector::new( -3.0, 30.0), Vector::new( 1.0, -5.0), 1.5, 1.5);
+    let particle6 = Particle::new(Vector::new(-21.0, -5.0), Vector::new( 5.0, -3.0), 2.0, 2.0);
+    let particle7 = Particle::new(Vector::new(-11.0, -8.0), Vector::new(-3.0,  2.0), 2.0, 2.0);
 
     particles.push(particle1);
     particles.push(particle2);
@@ -42,15 +42,15 @@ fn main() {
 // nested loop and this cycle goes on.
 
 
-    let delta_time: f64     = 1.0 / 60.0;
+    let delta_time: f64 = 1.0 / 60.0;
 
 // 
 // DRAW THE BACKGROUND AND PARTICLES AT INITIAL POSITIONS HERE
 //
 
     loop {
-        let mut pairs: Vec<(&Particle, &Particle, usize, usize)> =Vec::new();
-        let mut times_at_collision = vec![delta_time];
+        let mut pairs: Vec<(&Particle, &Particle, usize, usize)>   =   Vec::new();
+        let mut times_at_collision                                 =   Vec::new();
 
         for i in 0..particles.len() {
             for j in (i + 1)..particles.len() {
@@ -66,6 +66,7 @@ fn main() {
                 }
             }
         }
+        times_at_collision.push(delta_time);
 
         // Find the smallest global time and its index.
         // Find the particles at the index.
@@ -78,7 +79,7 @@ fn main() {
         // !!!
 
         let mut smallest_time = f64::INFINITY;
-        let mut index: usize;
+        let mut index         = 10e10 as usize;
         for i in 0..times_at_collision.len() {
             if times_at_collision[i] < smallest_time {
                 smallest_time = times_at_collision[i];
@@ -87,6 +88,8 @@ fn main() {
         }
 
         // POSSIBLE ERRORS WITH THIS ONE 👇
+        // This part is the error. I had pushed an immutable reference of
+        // particles earlier to pairs. And now I'm gonna use pairs again.
         for particle in &mut particles {
             let r_t = (&particle.position)
                 .add(&(particle.velocity).mul(smallest_time));
@@ -102,6 +105,7 @@ fn main() {
             particles[i].velocity = v1;
             particles[j].velocity = v2;
         }
+        
 
         // Draw the particle at pairs[index].
     
@@ -266,8 +270,6 @@ fn quadratic(a: f64, b: f64, c: f64) -> Option<(f64, f64)>
     let radical  = discriminant.sqrt() / (2.0 * a);
     let root1    = rational + radical;
     let root2    = rational - radical;
-
-    println!("From quadratic fn (line 304), t = {}", root1);
 
     Some((root1, root2))
 }
